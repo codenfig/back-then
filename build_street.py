@@ -1,3 +1,4 @@
+import os
 import bpy, math, random
 from pathlib import Path
 from mathutils import Vector
@@ -58,4 +59,4 @@ for screen in bpy.data.screens:
    area.spaces.active.shading.type='MATERIAL'
    area.spaces.active.shading.use_scene_world=True
    area.spaces.active.shading.use_scene_lights=True
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'street_music.blend'))
+if not os.environ.get("STREET_SKIP_INTERMEDIATE"): bpy.ops.wm.save_as_mainfile(filepath=str(root/'street_music.blend'))
