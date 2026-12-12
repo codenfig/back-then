@@ -1,3 +1,4 @@
+import os
 """Uses the locally generated MPFB asset; no binary upload required."""
 import bpy, math, runpy
 from pathlib import Path
@@ -42,6 +43,9 @@ def actor(parent,mode):
    if mod.type=='ARMATURE' and mod.object==rig:mod.object=r
  for pb in r.pose.bones:
   if 'IK_FK' in pb:pb['IK_FK']=1.0
+  for constraint in pb.constraints:
+   if getattr(constraint,'target',None)==rig:constraint.target=r
+   if getattr(constraint,'pole_target',None)==rig:constraint.pole_target=r
  for n in required:r.pose.bones[n].rotation_mode='XYZ'
  def pose(n,x=0,y=0,z=0):
   r.pose.bones[n].rotation_euler=(x,y,z)
@@ -83,5 +87,5 @@ bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.22;bu
 nt.links.new(noise.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs['Normal'],bs.inputs['Normal'])
 s.render.resolution_percentage=50
 s.render.filepath='//rigged_street.mp4';s.frame_set(1)
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'rigged_street.blend'),compress=True)
+if not os.environ.get("STREET_SKIP_INTERMEDIATE"): bpy.ops.wm.save_as_mainfile(filepath=str(root/'rigged_street.blend'),compress=True)
 print('Saved rigged street with',len(targets),'replacement actors; source:',asset.name)
