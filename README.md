@@ -1,40 +1,45 @@
 # Back Then — Silhouette Music Video
 
-A procedural Blender silhouette-animation project for **You've Been Here All Along** (also referred to as *Back Then*).
+An editable Blender silhouette-animation starter project for **You've Been Here All Along** (*Back Then*).
 
-## Quick start
+## Requirements
 
-1. Install **Blender 4.x**.
-2. Clone or download this repository. Keep `build.py`, `song.mp3`, and `reference.webp` in the same folder.
-3. In Blender, switch to **Scripting**, open `build.py`, and choose **Run Script** (or press `Alt+P` in the text editor). **Save any open Blender work first:** the script clears the current scene.
-4. The script attempts to save `music_video.blend` in this folder.
-5. Choose **Render → Render Animation** to export `music_video.mp4` alongside the files.
+- Blender 4.x.
+- Your original music file named `song.mp3`.
+- Your original character image named `reference.webp`.
 
-Alternative command-line invocation:
+**Important:** The music and reference artwork are **not included in this public GitHub repository**. Download the [complete project ZIP](https://github.com/codenfig/back-then) if available separately, or copy your original uploaded assets into the repository folder and name them as above. Do not run `build.py` without both files: it loads them by relative path.
+
+## How to build
+
+1. Save any currently open Blender work: the script deletes objects in the current scene.
+2. Put `song.mp3`, `reference.webp`, and `build.py` in one folder.
+3. In Blender 4.x, open **Scripting**, load `build.py`, and run it with **Alt+P**.
+4. The script attempts to create `music_video.blend` alongside the script.
+5. Choose **Render → Render Animation** to export `music_video.mp4`.
+
+Command line:
 
 ```bash
 blender -b -t 4 --python build.py
 ```
 
-## Video design
+## What it makes
 
-- 1920 × 1080 at 24 frames per second; 4,858 frames (approximately 3:22).
-- Eight silhouette scenes: road and map, changing seasons, old apartment, clock, memories on the road, room to breathe, meeting a younger self, and arriving home.
-- Orthographic camera, layered artwork and stylized sunset colour palettes.
-- Procedural silhouette inspired by the supplied character reference; **not** a rigged reconstruction.
-- Original uploaded audio added to Blender's Video Sequence Editor.
+- 1920 × 1080 resolution, 24 fps, 4,858 frames (~3:22).
+- Eight stylized silhouette settings: road and map, seasons, apartment, clock, memories, breathing space, meeting the younger self, and home.
+- Orthographic camera movement, cinematic colour palettes, and a silhouette inspired by the supplied boy character.
+- Song inserted in Blender's sequence editor.
 
-## Limitations
+## Important limitations
 
-This is a **starter animation** with camera motion and simple character movement, not fully rigged skeletal animation. Scene timings are approximate rather than word-aligned to the lyrics. The script has passed Python syntax validation but **has not been executed or rendered in Blender**, so Blender-version compatibility and the exported video remain unverified.
+This is a **minimal animation starter**, not fully rigged character animation or accurate lip synchronization. The character is a procedural silhouette rather than a 3D reconstruction of the reference. Scene timings are approximate editorial selections. The Python source has been syntax-checked but **has not been run or rendered in Blender**, so compatibility and final video output are not verified.
 
-## Files
+## Rights and redistribution
 
-- `build.py`: procedural scene and animation generator.
-- `song.mp3`: supplied backing song.
-- `reference.webp`: supplied character reference.
-- `README.txt`: short setup notes.
+Only distribute the song and reference image if you hold the necessary rights. The public repository intentionally excludes these assets.
 
-## Rights
+## Project files
 
-Only use or redistribute the music and character artwork if you have the appropriate rights. Inclusion here does not grant additional copyright permissions.
+- `build.py` — procedural Blender scene builder.
+- `.gitignore` — excludes audio and original artwork, caches, and rendered output.
