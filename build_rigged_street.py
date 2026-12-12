@@ -81,7 +81,7 @@ for p in [o for o in list(s.objects) if o.type=='EMPTY' and o.name.startswith('M
  seat=g['empty']('Driver seat');seat.parent=p;seat.location=(-.35,.05,.25);seat.scale=(.65,)*3
  actor(seat,'motor')
 # Improve asphalt surface with procedural microtexture.
-road=g['road'];nt=road.node_tree;bs=nt.nodes.get('Principled BSDF')
+road=g['g']['road'];nt=road.node_tree;bs=nt.nodes.get('Principled BSDF')
 noise=nt.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=180
 bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.22;bump.inputs['Distance'].default_value=.025
 nt.links.new(noise.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs['Normal'],bs.inputs['Normal'])
