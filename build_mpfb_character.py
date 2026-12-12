@@ -20,16 +20,7 @@ if body is None or body.type != "MESH":
     raise RuntimeError("MPFB did not select a human mesh")
 body.name = "Street Human"
 invoke("add_rigify_rig")
-rigs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
-if not rigs:
-    raise RuntimeError("No metarig created")
-meta = bpy.context.view_layer.objects.active
-if meta not in rigs:
-    meta = rigs[-1]
-bpy.ops.object.select_all(action="DESELECT")
-meta.select_set(True)
-bpy.context.view_layer.objects.active = meta
-invoke("generate_rigify_rig")
+# MPFB add_rigify_rig already generates the final rig.
 rigs = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
 rig = next((o for o in rigs if any(b.name.startswith("DEF-") for b in o.data.bones)), None)
 if rig is None:
