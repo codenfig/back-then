@@ -2,10 +2,11 @@
 Asset convention: meters, Z up after Blender import, +Y forward, origin at ground.
 Animated GLBs should contain looping in-place actions at 24 fps.
 """
-import bpy, math, json, runpy
+import bpy, math, json, runpy, os
 from pathlib import Path
 from mathutils import Vector
 root=Path(__file__).resolve().parent
+os.environ['STREET_SKIP_INTERMEDIATE']='1'
 g=runpy.run_path(str(root/'build_rigged_street.py'))
 s=bpy.context.scene
 assets=root/'assets'
@@ -82,5 +83,6 @@ report['frames']=s.frame_end
 report['dressed_character']=g['asset'].name=='mpfb_dressed.blend'
 report['limitations']=['Imported animation and rider fit require visual inspection','No shouting audio or facial lip sync','Procedural buildings and clouds retained']
 (root/'final_street_report.json').write_text(json.dumps(report,indent=2))
+bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'final_street.blend'),compress=True)
 print(json.dumps(report,indent=2))
