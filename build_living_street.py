@@ -1,3 +1,4 @@
+import os
 import bpy, math, random, runpy
 from pathlib import Path
 from mathutils import Vector
@@ -113,4 +114,4 @@ for i,(start,finish,direction) in enumerate(shots):
  marker=s.timeline_markers.new(c.name,frame=a);marker.camera=c
  if i==0:s.camera=c
 s.render.filepath='//living_street.mp4';s.frame_set(1)
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'living_street.blend'))
+if not os.environ.get("STREET_SKIP_INTERMEDIATE"): bpy.ops.wm.save_as_mainfile(filepath=str(root/'living_street.blend'))
