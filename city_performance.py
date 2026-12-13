@@ -7,9 +7,19 @@ s=bpy.context.scene
 bike=bpy.data.objects['Lead singer motorcycle']
 first,last=s.frame_start,s.frame_end
 fps=s.render.fps/s.render.fps_base
-poses=[]
-for f in range(first,last+1):
- s.frame_set(f);poses.append((bike.location.copy(),bike.rotation_quaternion.copy()))
+print('Calculating banking directly from animation curves',flush=True)
+action=bike.animation_data.action
+slot=bike.animation_data.action_slot
+curves={}
+for layer in action.layers:
+ for strip in layer.strips:
+  for bag in strip.channelbags:
+   if bag.slot_handle==slot.handle:
+    for fc in bag.fcurves:curves[(fc.data_path,fc.array_index)]=fc
+def sample(path,n,f):
+ return [curves[(path,i)].evaluate(f) for i in range(n)]
+poses=[(Vector(sample('location',3,f)),Quaternion(sample('rotation_quaternion',4,f))) for f in range(first,last+1)]
+values=[]
 for i,(p,q) in enumerate(poses):
  a=poses[max(0,i-4)][1]@Vector((0,1,0))
  b=poses[min(len(poses)-1,i+4)][1]@Vector((0,1,0))
@@ -17,14 +27,24 @@ for i,(p,q) in enumerate(poses):
  speed=(poses[min(len(poses)-1,i+1)][0]-poses[max(0,i-1)][0]).length*fps/2
  rate=yaw*fps/max(1,min(len(poses)-1,i+4)-max(0,i-4))
  lean=max(-.38,min(.38,-math.atan(speed*rate/9.81)))
- bike.rotation_quaternion=q@Quaternion((0,1,0),lean)
- bike.keyframe_insert(data_path='rotation_quaternion',frame=first+i)
+ v=q@Quaternion((0,1,0),lean)
+ if values:v.make_compatible(values[-1])
+ values.append(v)
+for j in range(4):
+ fc=curves[('rotation_quaternion',j)]
+ fc.keyframe_points.clear()
+ fc.keyframe_points.add(len(values))
+ fc.keyframe_points.foreach_set('co',[x for i,q in enumerate(values) for x in (first+i,q[j])])
+ for k in fc.keyframe_points:k.interpolation='LINEAR'
+ fc.update()
+print('Banking complete; preparing audio and traffic',flush=True)
 # Bake audio amplitude onto an independent control object using Blender's graph operator.
 control=bpy.data.objects.new('Vocal amplitude control',None);s.collection.objects.link(control)
 control['amplitude']=0.;control.keyframe_insert(data_path='["amplitude"]',frame=first)
 bpy.ops.object.select_all(action='DESELECT');control.select_set(True);bpy.context.view_layer.objects.active=control
 audio_status='Not baked'
 try:
+ if bpy.app.background:raise RuntimeError('Audio bake requires interactive Graph Editor; skipped in background mode')
  area=next(iter(bpy.context.screen.areas));old=area.type;area.type='GRAPH_EDITOR'
  try:
   region=next(r for r in area.regions if r.type=='WINDOW')
@@ -77,6 +97,7 @@ if cars:
     for f,hide in [(first,True),(a,False),(b,False),(min(last+1,b+1),True)]:
      o.hide_render=hide;o.keyframe_insert(data_path='hide_render',frame=f)
    count+=1
+print('Saving performance project',flush=True)
 s.frame_set(first);s.render.filepath='//city_performance.mp4'
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'city_performance.blend'),compress=True)
